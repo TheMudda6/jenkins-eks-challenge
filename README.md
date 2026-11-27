@@ -1,33 +1,53 @@
 # Kubernetes E-Commerce Platform on Amazon EKS
 
+A production-inspired, cloud-native e-commerce platform deployed on **Amazon EKS**, using Terraform, Kubernetes, Docker, GitHub Actions, Argo CD, Kustomize and AWS managed services.
+
+Developed as part of my DevOps engineering journey with CoderCo, this project evolved from an earlier Jenkins-on-EKS deployment into a nine-service Kubernetes platform based on **The K8s Project (v2 Edition) – E-Commerce Platform**.
+
+The objective was to take an existing Go microservices application and build the infrastructure, deployment pipelines and operational processes required to run it on AWS.
+
 ## Application Preview
 
-The e-commerce dashboard was accessed through the custom domain during a live deployment.
+The e-commerce dashboard was accessed through a custom domain during a live deployment.
 
 ![E-commerce dashboard accessed through the custom domain](screenshots/application-custom-domain.png)
 
-A production-inspired, cloud-native e-commerce platform built on **Amazon EKS**, using Terraform, Kubernetes, Go, Docker, Kustomize, Argo CD, GitHub Actions, AWS managed services, and an observability stack.
+## My Engineering Contributions
 
-This project evolved from an earlier Jenkins-on-EKS deployment into a nine-service Kubernetes platform based on **The K8s Project (v2 Edition) – E-Commerce Platform**.
-
-The goal was not simply to deploy an application. It was to build, automate, validate, troubleshoot, document, and manage the lifecycle of a cloud-native platform, from infrastructure provisioning through application delivery and infrastructure destruction.
-
-The platform was previously deployed to EKS for live validation and subsequently destroyed to avoid unnecessary AWS costs. The repository documents the implementation; it does not imply that the environment is currently running.
-
----
+- Designed and provisioned modular AWS infrastructure using Terraform.
+- Containerised nine existing Go microservices using multi-stage Docker builds and non-root runtime users.
+- Configured Kubernetes Deployments, Services, StatefulSets, health probes, resource limits and horizontal pod autoscaling.
+- Integrated PostgreSQL, Redis, persistent EBS storage and Amazon SQS with a dead-letter queue.
+- Built GitHub Actions CI/CD pipelines incorporating automated testing, vulnerability scanning, container builds and Amazon ECR publishing.
+- Implemented GitOps using Argo CD and Kustomize with separate development and production configurations.
+- Configured IAM roles, KMS encryption and centralised secrets management.
+- Configured observability components using Prometheus and Grafana.
+- Investigated infrastructure and deployment issues involving DNS, IAM, KMS and secrets synchronisation.
+- Automated infrastructure provisioning and teardown to improve reproducibility and manage AWS costs.
 
 ## Project Overview
 
-This project deploys a nine-service e-commerce platform to Amazon EKS using Terraform, Kubernetes, and GitOps.
+| Component | Technologies |
+|---|---|
+| Infrastructure as Code | Terraform, Amazon S3 remote state |
+| Cloud Infrastructure | AWS VPC, EKS, IAM, KMS, ECR |
+| Containerisation | Docker, Go microservices |
+| Container Orchestration | Kubernetes, HPA, Karpenter components |
+| Networking | Route 53, Traefik, NLB, cert-manager, ExternalDNS |
+| Data and Storage | PostgreSQL, Redis, Amazon EBS |
+| Messaging | Amazon SQS, Dead-Letter Queue |
+| CI/CD | GitHub Actions, Trivy, GitHub OIDC |
+| GitOps | Argo CD, Kustomize |
+| Security | IAM, IRSA, KMS, AWS Secrets Manager, External Secrets |
+| Observability | Prometheus, Grafana |
 
-**Key components**
+## Deployment Status
 
-- **Infrastructure:** AWS VPC, EKS, IAM, KMS, ECR, and Karpenter components provisioned with Terraform.
-- **Application:** Nine Go microservices packaged as Docker images and deployed with Kubernetes.
-- **Data and messaging:** PostgreSQL, Redis, Amazon SQS, and a dead-letter queue.
-- **Networking:** Traefik ingress, TLS, and custom-domain routing.
-- **Delivery:** GitHub Actions for CI and Argo CD with Kustomize for GitOps.
-- **Observability:** Prometheus and Grafana monitoring.
+The platform was previously deployed to Amazon EKS for live validation, including access to the application dashboard through its custom domain.
+
+The environment was subsequently destroyed to avoid unnecessary AWS costs. This repository documents the implementation and engineering decisions; it does not imply that the environment is currently running or that every service integration has been validated end to end.
+
+---
 
 The infrastructure was deployed and validated, including access to the application through its custom domain. The environment is being torn down after validation to avoid ongoing AWS costs.
 
