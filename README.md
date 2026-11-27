@@ -51,57 +51,39 @@ The environment was subsequently destroyed to avoid unnecessary AWS costs. This 
 
 The infrastructure was deployed and validated, including access to the application through its custom domain. The environment is being torn down after validation to avoid ongoing AWS costs.
 
-## Architecture
-
-The platform runs nine Go microservices on Amazon EKS, with PostgreSQL and Redis providing data storage and Amazon SQS handling asynchronous work. Terraform manages the AWS infrastructure, while Argo CD and Kustomize manage Kubernetes application delivery.
-
-### AWS Infrastructure
-
-![AWS infrastructure architecture](screenshots/aws-infrastructure.png)
-
-### Application Architecture
-
-![E-commerce application architecture](screenshots/application-architecture.png)
-
-### CI/CD and GitOps
-
-![CI/CD and GitOps workflow](screenshots/cicd-gitops.png)
-
-For a more detailed explanation of the architecture and its components, see [the architecture documentation](docs/architecture.md).
-
 ### Infrastructure and Delivery
 
-Terraform provisions the AWS infrastructure and supporting platform components. GitHub Actions validates changes and builds application images, while Argo CD reconciles Kubernetes resources from Git.
+The platform separates infrastructure provisioning, application image delivery and Kubernetes deployment into distinct workflows.
 
-The delivery workflow follows this path:
+- **Terraform:** Provisions AWS infrastructure and supporting platform components.
+- **GitHub Actions:** Validates infrastructure and application changes, runs tests, scans for vulnerabilities, builds container images and publishes them to Amazon ECR.
+- **Amazon ECR:** Stores container images tagged with their Git commit SHA.
+- **Kustomize:** Maintains a shared Kubernetes configuration with development and production overlays.
+- **Argo CD:** Reconciles Kubernetes resources against the desired configuration stored in Git.
 
-```text
-Developer changes
-       |
-       v
-GitHub repository
-       |
-       v
-GitHub Actions
-(validate, test, build, scan)
-       |
-       v
-Amazon ECR
-(store application images)
-       |
-       v
-Kubernetes manifests
-(Kustomize overlays)
-       |
-       v
-Argo CD
-       |
-       v
-Amazon EKS
-(run application services)
+```mermaid
+flowchart TD
+    A[Developer changes] --> B[GitHub repository]
+
+    B --> C[Infrastructure pipeline]
+    C --> D[Terraform plan and approved apply]
+    D --> E[AWS infrastructure]
+
+    B --> F[Application CI pipeline]
+    F --> G[Test, build and security scan]
+    G --> H[Publish images to Amazon ECR]
+    H --> I[Update Kubernetes image references]
+    I --> J[Commit manifest changes to Git]
+
+    J --> K[Argo CD]
+    K --> L[Development - automatic sync]
+    K --> M[Production - manual sync]
+    L --> N[Amazon EKS]
+    M --> N
+    H -. Container image pulls .-> N
 ```
 
-Terraform manages the underlying AWS infrastructure, while Argo CD manages application resources declared in Git.
+This approach separates infrastructure provisioning from application delivery, provides traceability through Git commit SHA image tags and allows environment-specific deployment controls.
 
 ---
 
@@ -509,7 +491,7 @@ This helper creates an SQS queue named `orders` in a running LocalStack environm
 
 ## Validation and Project Status
 
-The project has been deployed to EKS and validated during a previous live deployment. The environment is being destroyed to avoid ongoing AWS costs.
+The project was previously deployed to Amazon EKS for live validation. The environment was subsequently destroyed to avoid ongoing AWS costs.
 
 Validation covered the following areas:
 
@@ -558,6 +540,20 @@ A manifest documents intended behaviour. A successful runtime check establishes 
 
 ---
 
+## Future Improvements
+
+The following areas have been identified for further development and validation:
+
+- Complete and validate Karpenter dynamic node provisioning.
+- Perform end-to-end testing of order processing and SQS message failure handling.
+- Validate database snapshot restoration and data recovery.
+- Verify application metrics collection and alert delivery.
+- Further improve infrastructure teardown and retained resource cleanup.
+
+These improvements focus on operational reliability, scalability and recovery rather than expanding the application feature set.
+
+---
+
 ## Repository Structure
 
 ```text
@@ -593,9 +589,6 @@ The project uses GitHub Actions to validate application code, Kubernetes manifes
 | Validate Infrastructure | [View successful run](https://github.com/TheMudda6/jenkins-eks-challenge/actions/runs/39413130370) |
 
 These runs provide evidence of the corresponding workflows completing successfully at the recorded commit. They do not, by themselves, establish that the current infrastructure is deployed or that every application integration has been validated.
-
-Architecture diagrams and refreshed deployment screenshots will be added after the visual evidence has been updated and verified.
-
 
 - [`terraform/README.md`](terraform/README.md) — infrastructure architecture, Terraform modules, state boundaries, and deployment workflow.
 - [`terraform/scripts/README.md`](terraform/scripts/README.md) — deployment, Argo CD validation, destruction, and LocalStack scripts.
